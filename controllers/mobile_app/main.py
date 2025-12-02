@@ -7,9 +7,9 @@ from kivy.clock import Clock
 from kivy.uix.widget import Widget
 from kivy.graphics import Color, Ellipse
 from kivy.uix.floatlayout import FloatLayout
-import socket
+#import socket
 import numpy as np
-import argparse
+#import argparse
 from ip_helper import create_socket_connection 
 from kivy.uix.screenmanager import ScreenManager, Screen
 
@@ -82,9 +82,11 @@ class DeviceScreen(Screen):
         #self.header.add_widget(self.connect_button)
 
         #self.floatlayout = FloatLayout()
-
-        self.s = create_socket_connection()
-        self.server = ('robot.local', 5000)
+        try:
+            self.s = create_socket_connection()
+            self.server = ('robot.local', 5000)
+        except Exception as X:
+            print(X)
         # Not controlling the robot will slowly come to a stop
         self.momentum = np.array([0.,0.,1.,0.]) # Control [x,z,y,quit] telemetry
         self.moved = False
@@ -127,42 +129,23 @@ class DeviceScreen(Screen):
 
         self.momentum[0] = max(min(y_norm * self.bound, self.bound), -self.bound)
         self.momentum[1] = max(min(x_norm * self.bound, self.bound), -self.bound)
-
-        self.s.sendto(self.momentum.tobytes(), self.server)
+        try:
+            self.s.sendto(self.momentum.tobytes(), self.server)
+        except Exception as X:
+            print(X)
         self.device_label.text = str(self.momentum[0]) + ',' + str(self.momentum[1])
         print(self.momentum)
 
     def Stop(self, instance):
         self.momentum[0] = 0
         self.momentum[1] = 0
-        self.s.sendto(self.momentum.tobytes(), self.server)
+        try:
+            self.s.sendto(self.momentum.tobytes(), self.server)
+        except Exception as X:
+            print(X)
         self.device_label.text = str(self.momentum[0]) + ',' + str(self.momentum[1])
         self.center_circle()
         print(self.momentum)
-
-    def Up(self, instance):
-        self.momentum[0] = min(self.momentum[0]+self.accel, self.bound)
-        self.s.sendto(self.momentum.tobytes(), self.server)
-        self.device_label.text = str(self.momentum[0]) + ',' + str(self.momentum[1])
-        print(self.momentum)   
-
-    def Left(self, instance):
-        self.momentum[1] = max(self.momentum[1]-self.accel, -self.bound)
-        self.s.sendto(self.momentum.tobytes(), self.server)
-        self.device_label.text = str(self.momentum[0]) + ',' + str(self.momentum[1])
-        print(self.momentum)   
-        
-    def Right(self, instance):
-        self.momentum[1] = min(self.momentum[1]+self.accel, self.bound)
-        self.s.sendto(self.momentum.tobytes(), self.server)
-        self.device_label.text = str(self.momentum[0]) + ',' + str(self.momentum[1])
-        print(self.momentum)   
-
-    def Down(self, instance):
-        self.momentum[0] = max(self.momentum[0]-self.accel, -self.bound)
-        self.s.sendto(self.momentum.tobytes(), self.server)
-        self.device_label.text = str(self.momentum[0]) + ',' + str(self.momentum[1])
-        print(self.momentum)   
 
     
             
